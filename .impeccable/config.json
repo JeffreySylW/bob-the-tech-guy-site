@@ -1,0 +1,44 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "test/fixtures/home-dom-new.html"
+        ],
+        "createdAt": "2026-11-27T06:47:51.905Z",
+        "reason": "Unit-test fixture, a saved copy of the old live Home DOM, not a design deliverable (Claude, 2026-11-27; Google wordmark colours and Avada theme markup)"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "test/fixtures/home-dom-new.html"
+        ],
+        "createdAt": "2026-11-27T06:47:52.019Z",
+        "reason": "Unit-test fixture, a saved copy of the old live Home DOM, not a design deliverable (Claude, 2026-11-27; Google wordmark colours and Avada theme markup)"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "test/fixtures/home-dom-old.html"
+        ],
+        "createdAt": "2026-11-27T06:47:52.157Z",
+        "reason": "Unit-test fixture, a saved copy of the old live Home DOM, not a design deliverable (Claude, 2026-11-27; Google wordmark colours and Avada theme markup)"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "test/fixtures/home-dom-old.html"
+        ],
+        "createdAt": "2026-11-27T06:47:52.261Z",
+        "reason": "Unit-test fixture, a saved copy of the old live Home DOM, not a design deliverable (Claude, 2026-11-27; Google wordmark colours and Avada theme markup)"
+      }
+    ]
+  }
+}

@@ -1756,3 +1756,168 @@ html.btg-hp-open .btg-offer--card { display: none; }
 .btg-hp-form .btg-disc legend { font-size: 13.5px; }
 .btg-hp-form .btg-disc .btg-disc-opt { font-size: 14.5px; }
 @media print { .btg-offer, .btg-offer-dim { display: none !important; } }
+/* The new Home look (release plan 2026-11-27, from the approved mock-up). Everything is scoped to html.btg-home-new, which
+   btg.js sets only once the new layout is on the page, so with the flag off none of this applies. */
+html.btg-home-new #main { padding: 0 !important; background: #f6f8f5 !important; }
+html.btg-home-new #main > .fusion-row { max-width: none !important; width: 100% !important; margin: 0 !important; padding: 0 !important; }
+/* two ids: Avada's tablet-portrait rule ".has-sidebar #main #content { width: 72% !important }" must lose */
+html.btg-home-new #main #content, html.btg-home-new #main #content > .hentry { width: 100% !important; margin: 0 !important; padding: 0 !important; }
+html.btg-home-new .post-content { margin: 0 !important; }
+html.btg-home-new .btg-hn {
+  --hn-bg: #f6f8f5; --hn-surface: #e8ede5; --hn-ink: #181c15; --hn-muted: #3d433a; --hn-line: #d9e0d5; --hn-green: #54aa47; --hn-action: #38792f; --hn-action-text: #2c6125; --hn-green-hi: #8ad97c;
+  --hn-inv-surface: #252922; --hn-inv-ink: #f6f8f5; --hn-inv-muted: #b4b8b1; --hn-gut: clamp(24px, 5vw, 72px);
+  --hn-font: "Host Grotesk", system-ui, -apple-system, "Segoe UI", Arial, sans-serif; --btg-font-head: var(--hn-font); --btg-font-body: var(--hn-font);
+  display: flow-root; font-family: var(--hn-font); font-size: 18px; line-height: 1.55; color: var(--hn-ink); background: var(--hn-bg); text-align: left; -webkit-font-smoothing: antialiased; }
+html.btg-home-new .btg-hn *, html.btg-home-new .btg-hn *::before, html.btg-home-new .btg-hn *::after { box-sizing: border-box; }
+html.btg-home-new .btg-hn p { margin: 0 !important; padding: 0; }
+html.btg-home-new .btg-hn img { display: block; max-width: 100%; margin: 0; }
+html.btg-home-new .btg-hn a { text-underline-offset: 4px; }
+html.btg-home-new .btg-hn h1, html.btg-home-new .btg-hn .btg-hn-head h2, html.btg-home-new .btg-hn .btg-hn-why h2, html.btg-home-new .btg-hn .btg-hn-cta h2, html.btg-home-new .btg-hn .btg-hn-card h3, html.btg-home-new .btg-hn .btg-hn-item h3, html.btg-home-new .btg-hn .btg-hn-region h3 {
+  font-family: var(--hn-font) !important; font-weight: 500 !important; line-height: 1.08 !important; letter-spacing: -.03em !important; color: var(--hn-ink) !important; margin: 0 !important; padding: 0 !important; text-transform: none !important; text-wrap: balance; overflow-wrap: break-word; }
+html.btg-home-new .btg-hn h1 { font-size: clamp(40px, 4.6vw, 64px) !important; letter-spacing: -.04em !important; }
+html.btg-home-new .btg-hn .btg-hn-head h2, html.btg-home-new .btg-hn .btg-hn-why h2, html.btg-home-new .btg-hn .btg-hn-cta h2 { font-size: clamp(32px, 3.6vw, 48px) !important; }
+html.btg-home-new .btg-hn .btg-hn-card h3, html.btg-home-new .btg-hn .btg-hn-item h3, html.btg-home-new .btg-hn .btg-hn-region h3 { display: flex; align-items: center; justify-content: center; min-height: 2.4em; font-size: 22px !important; line-height: 1.2 !important; letter-spacing: -.015em !important; }
+html.btg-home-new .btg-hn .btg-hn-dark { background: var(--hn-ink); color: var(--hn-inv-ink); }
+html.btg-home-new .btg-hn .btg-hn-dark h1, html.btg-home-new .btg-hn .btg-hn-dark .btg-hn-why-text > h2, html.btg-home-new .btg-hn .btg-hn-dark > .btg-hn-wrap > h2 { color: var(--hn-inv-ink) !important; }
+html.btg-home-new .btg-hn .btg-hn-surface { background: var(--hn-surface); }
+html.btg-home-new .btg-hn .btg-hn-wrap { width: calc(100% - 2 * var(--hn-gut)); max-width: 1296px; margin: 0 auto; }
+html.btg-home-new .btg-hn a:focus-visible { outline: 3px solid var(--hn-action); outline-offset: 3px; }
+html.btg-home-new .btg-hn .btg-hn-dark a:focus-visible { outline-color: var(--hn-green-hi); }
+
+/* buttons: one pair */
+html.btg-home-new .btg-hn a.btg-hn-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 8px 24px; border-radius: 8px; border: 2px solid var(--hn-action); background: var(--hn-action); color: #fff !important; font: 600 17px/1.2 var(--hn-font); text-decoration: none; text-align: center; overflow-wrap: anywhere; }
+html.btg-home-new .btg-hn a.btg-hn-btn:hover { background: #2f6628; border-color: #2f6628; }
+html.btg-home-new .btg-hn a.btg-hn-btn--ghost { background: transparent; border-color: var(--hn-ink); color: var(--hn-ink) !important; }
+html.btg-home-new .btg-hn a.btg-hn-btn--ghost:hover { background: var(--hn-ink); border-color: var(--hn-ink); color: #fff !important; }
+html.btg-home-new .btg-hn .btg-hn-dark a.btg-hn-btn--ghost { border-color: rgba(246, 248, 245, .55); color: var(--hn-inv-ink) !important; }
+html.btg-home-new .btg-hn .btg-hn-dark a.btg-hn-btn--ghost:hover { background: var(--hn-inv-ink); border-color: var(--hn-inv-ink); color: var(--hn-ink) !important; }
+html.btg-home-new .btg-hn .btg-hn-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* hero: split, the rig photo beside the heading */
+html.btg-home-new .btg-hn .btg-hn-hero { display: flex; align-items: center; min-height: calc(100vh - var(--btg-hn-hdr, 0px)); min-height: calc(100svh - var(--btg-hn-hdr, 0px)); }
+html.btg-home-new .btg-hn .btg-hn-hero > .btg-hn-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: center; padding: 48px 0; }
+html.btg-home-new .btg-hn .btg-hn-copy { display: flex; flex-direction: column; gap: 24px; align-items: flex-start; min-width: 0; padding-right: 48px; }
+html.btg-home-new .btg-hn .btg-hn-kicker { font-size: 15px; font-weight: 600; letter-spacing: .02em; color: var(--hn-green-hi); }
+html.btg-home-new .btg-hn .btg-hn-lead { font-size: 20px; line-height: 1.5; max-width: 44ch; color: var(--hn-inv-muted); }
+html.btg-home-new .btg-hn .btg-hn-byline { display: flex; align-items: center; gap: 16px; margin-top: 8px; }
+html.btg-home-new .btg-hn .btg-hn-byline img { order: 2; flex: none; width: 56px; height: 56px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px var(--hn-ink), 0 0 0 4px var(--hn-green); }
+html.btg-home-new .btg-hn .btg-hn-trust { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 16px; color: var(--hn-inv-muted); }
+html.btg-home-new .btg-hn .btg-hn-trust span { display: inline-flex; align-items: center; gap: 8px; }
+html.btg-home-new .btg-hn .btg-hn-trust span::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--hn-green); }
+html.btg-home-new .btg-hn a.btg-hn-nj { display: inline-flex; align-items: center; min-height: 44px; color: var(--hn-green-hi) !important; font-weight: 500; text-decoration: underline; }
+html.btg-home-new .btg-hn .btg-hours-pill-wrap { margin: 0 !important; padding: 0; text-align: left; }
+html.btg-home-new .btg-hn .btg-hours-pill { max-width: 100%; }
+html.btg-home-new .btg-hn .btg-hn-photo { min-width: 0; border-radius: 14px; overflow: hidden; aspect-ratio: 4 / 3.4; background: var(--hn-inv-surface); }
+html.btg-home-new .btg-hn .btg-hn-photo picture { display: block; width: 100%; height: 100%; }
+html.btg-home-new .btg-hn .btg-hn-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 40% 50%; }
+
+/* offers: the footer's one slider, moved under the hero, with its own rules (it is not the footer here) */
+html.btg-home-new .btg-hn .btg-hn-offers { padding: 48px 0; }
+html.btg-home-new .btg-hn .btg-offer-strip { position: relative; overflow: hidden; margin: 0; padding: 30px 22px 24px; background: var(--hn-ink); border: 1px solid var(--btg-offer-edge); border-radius: 14px; }
+html.btg-home-new .btg-hn .btg-offer-strip .btg-offer-art { position: relative; inset: auto; align-self: stretch; min-height: 70px; }
+html.btg-home-new .btg-hn .btg-offer-strip .btg-offer-title { margin: 4px 0 !important; font: 500 24px/1.2 var(--hn-font); letter-spacing: -.015em; color: #fff; }
+html.btg-home-new .btg-hn .btg-offer-strip .btg-offer-body { font-size: 15.5px; color: #f2f4f0; }
+html.btg-home-new .btg-hn .btg-offer-strip .btg-offer-fine { margin-top: 6px !important; }
+html.btg-home-new .btg-hn .btg-offer-strip a.btg-offer-go { display: inline-flex; align-items: center; justify-content: center; align-self: center; min-height: 48px; border-radius: 8px; color: #fff !important; text-decoration: none; }
+
+/* sections */
+html.btg-home-new .btg-hn .btg-hn-s { padding: 72px 0; }
+html.btg-home-new .btg-hn .btg-hn-head { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; margin-bottom: 56px; }
+html.btg-home-new .btg-hn .btg-hn-head p { max-width: 52ch; color: var(--hn-muted); }
+html.btg-home-new .btg-hn .btg-hn-grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; align-items: stretch; }
+html.btg-home-new .btg-hn a.btg-hn-card { display: flex; flex-direction: column; background: #fff; border: 1px solid var(--hn-line); border-radius: 14px; overflow: hidden; color: var(--hn-ink) !important; text-decoration: none; }
+html.btg-home-new .btg-hn .btg-hn-card-tx { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 32px 24px; text-align: center; }
+/* icon cards, no photos: the site's own service icons */
+html.btg-home-new .btg-hn .btg-hn-ico { display: flex; flex: none; align-items: center; justify-content: center; width: 72px; height: 72px; border-radius: 16px; background: #e3f1df; }
+html.btg-home-new .btg-hn .btg-hn-ico::before { content: ""; display: block; width: 40px; height: 40px; background-position: center; background-size: 40px; background-repeat: no-repeat; }
+html.btg-home-new .btg-hn .btg-hn-card p, html.btg-home-new .btg-hn .btg-hn-item p, html.btg-home-new .btg-hn .btg-hn-region-body p { flex: 1; display: flex; align-items: center; justify-content: center; font-size: 17px; color: var(--hn-muted); overflow-wrap: anywhere; }
+html.btg-home-new .btg-hn .btg-hn-more { margin-top: 40px; font-size: 17px; color: var(--hn-muted); }
+html.btg-home-new .btg-hn .btg-hn-more p a { color: var(--hn-action-text) !important; font-weight: 600; text-decoration: underline; }
+html.btg-home-new .btg-hn .btg-hn-more .btg-hn-btn { margin-top: 20px; }
+
+/* About Bob */
+html.btg-home-new .btg-hn .btg-hn-why > .btg-hn-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+html.btg-home-new .btg-hn .btg-hn-why-text { min-width: 0; padding-right: 48px; }
+html.btg-home-new .btg-hn .btg-hn-items { display: grid; grid-auto-rows: 1fr; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 40px; }
+html.btg-home-new .btg-hn .btg-hn-item { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 28px; background: var(--hn-inv-surface); border-radius: 14px; text-align: center; }
+html.btg-home-new .btg-hn .btg-hn-item h3 { color: var(--hn-green-hi) !important; }
+html.btg-home-new .btg-hn .btg-hn-item p { color: var(--hn-inv-muted); }
+html.btg-home-new .btg-hn .btg-hn-why-photo { width: 100%; max-height: 640px; aspect-ratio: 3 / 4; border-radius: 14px; overflow: hidden; }
+html.btg-home-new .btg-hn .btg-hn-why-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+
+/* the page's long text, kept from the live Home */
+html.btg-home-new .btg-hn .btg-hn-about { padding: 72px 0 0; }
+html.btg-home-new .btg-hn .btg-hn-prose { max-width: 70ch; margin: 0 auto; color: var(--hn-muted); }
+html.btg-home-new .btg-hn .btg-hn-prose p + p { margin-top: 18px !important; }
+html.btg-home-new .btg-hn .btg-hn-prose a { color: var(--hn-action-text) !important; font-weight: 600; text-decoration: underline; }
+
+/* Google reviews band, restyled */
+html.btg-home-new .btg-hn .btg-rv { margin: 0; }
+html.btg-home-new .btg-hn .btg-gr-card, html.btg-home-new .btg-hn .btg-rv-sum { background-color: #fff; border: 1px solid var(--hn-line); border-radius: 14px; }
+html.btg-home-new .btg-hn .btg-rv-sum { align-self: stretch; align-content: center; padding: 24px 16px; }
+html.btg-home-new .btg-hn .btg-rv-word { font-family: var(--hn-font) !important; }
+html.btg-home-new .btg-hn .btg-hn-rev-more { margin-top: 40px !important; }
+
+/* service area */
+html.btg-home-new .btg-hn .btg-hn-area { scroll-margin-top: 96px; }
+html.btg-home-new .btg-hn .btg-hn-grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: stretch; }
+html.btg-home-new .btg-hn .btg-hn-region { display: flex; flex-direction: column; align-items: center; padding: 40px 40px 28px; background: #fff; border: 1px solid var(--hn-line); border-radius: 14px; text-align: center; }
+html.btg-home-new .btg-hn .btg-hn-region-body { flex: 1; display: flex; flex-direction: column; gap: 16px; padding: 16px 0 28px; }
+html.btg-home-new .btg-hn .btg-hn-region .btg-hn-btn { width: 100%; margin-top: auto; }
+html.btg-home-new .btg-hn a.btg-hn-place { display: inline-flex; align-items: center; min-height: 44px; margin-top: 8px; color: var(--hn-action-text) !important; font-weight: 600; text-decoration: underline; }
+
+/* closing box */
+html.btg-home-new .btg-hn .btg-hn-cta { padding: 96px 0; }
+html.btg-home-new .btg-hn .btg-hn-cta > .btg-hn-wrap { display: flex; flex-direction: column; align-items: center; gap: 24px; text-align: center; }
+html.btg-home-new .btg-hn .btg-hn-cta h2 { max-width: 20ch; }
+html.btg-home-new .btg-hn .btg-hn-cta .btg-hn-actions { justify-content: center; max-width: 100%; }
+
+@media (min-width: 1025px) {
+  html.btg-home-new .btg-hn .btg-hn-svc, html.btg-home-new .btg-hn .btg-hn-why, html.btg-home-new .btg-hn .btg-hn-reviews, html.btg-home-new .btg-hn .btg-hn-area { display: flex; flex-direction: column; justify-content: center; min-height: 100vh; min-height: 100svh; }
+}
+@media (max-width: 1100px) {
+  html.btg-home-new .btg-hn { --hn-gut: 32px; }
+  html.btg-home-new .btg-hn .btg-hn-why > .btg-hn-wrap { gap: 40px; }
+}
+@media (min-width: 901px) and (max-width: 1100px) { html.btg-home-new .btg-hn .btg-hn-grid3 { gap: 16px; } }
+@media (min-width: 901px) and (max-width: 1180px) {
+  html.btg-home-new .btg-hn .btg-hn-item { padding: 24px 12px; }
+  html.btg-home-new .btg-hn .btg-hn-item h3 { font-size: 19px !important; }
+}
+@media (max-width: 900px) {
+  html.btg-home-new .btg-hn { --hn-gut: 24px; }
+  /* phones and tablets: the photo sits above the heading */
+  html.btg-home-new .btg-hn .btg-hn-hero { display: block; }
+  html.btg-home-new .btg-hn .btg-hn-hero > .btg-hn-wrap { grid-template-columns: minmax(0, 1fr); padding: 24px 0; }
+  html.btg-home-new .btg-hn .btg-hn-photo { order: -1; aspect-ratio: auto; height: 32vh; height: 32svh; }
+  html.btg-home-new .btg-hn .btg-hn-copy { gap: 16px; padding-right: 0; }
+  html.btg-home-new .btg-hn .btg-hn-byline, html.btg-home-new .btg-hn a.btg-hn-nj { display: none; }
+  html.btg-home-new .btg-hn .btg-hn-lead { font-size: 17px; }
+  html.btg-home-new .btg-hn h1 { font-size: 40px !important; }
+  html.btg-home-new .btg-hn .btg-hn-hero .btg-hn-actions { align-self: stretch; }
+  html.btg-home-new .btg-hn .btg-hn-hero .btg-hn-actions .btg-hn-btn { flex: 1 1 100%; }
+  html.btg-home-new .btg-hn .btg-hn-head { margin-bottom: 36px; }
+  html.btg-home-new .btg-hn .btg-hn-grid3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html.btg-home-new .btg-hn .btg-hn-why > .btg-hn-wrap, html.btg-home-new .btg-hn .btg-hn-items, html.btg-home-new .btg-hn .btg-hn-grid2 { grid-template-columns: minmax(0, 1fr); }
+  html.btg-home-new .btg-hn .btg-hn-why-text { padding-right: 0; }
+  html.btg-home-new .btg-hn .btg-hn-why-photo { aspect-ratio: 4 / 3; max-height: 420px; }
+  html.btg-home-new .btg-hn .btg-offer-strip { padding: 26px 16px 20px; }
+  html.btg-home-new .btg-hn .btg-offer-strip .btg-offer-art { display: none; }
+  html.btg-home-new .btg-hn .btg-offer-strip a.btg-offer-go { grid-column: 2; justify-self: start; }
+  html.btg-home-new .btg-hn .btg-offer-strip .btg-offer-ico { width: 48px; height: 48px; }
+}
+/* narrow: the offer's button keeps its place at the bottom of the pinned window */
+@media (max-width: 782px) { html.btg-home-new .btg-hn .btg-offer-strip .btg-offer-slide { grid-template-rows: 1fr auto; } }
+@media (max-width: 640px) { html.btg-home-new .btg-hn .btg-hn-grid3 { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 400px) { html.btg-home-new .btg-hn h1 { font-size: 36px !important; } }
+/* Movement only for visitors who allow it, and never on opacity: no text waits on an animation. */
+html.btg-home-new .btg-hn a.btg-hn-card:hover { box-shadow: 0 14px 30px rgba(24, 28, 21, .10); }
+@media (prefers-reduced-motion: no-preference) {
+  html.btg-home-new .btg-hn a.btg-hn-btn, html.btg-home-new .btg-hn a.btg-hn-card { transition: transform .15s, background-color .15s, box-shadow .15s; }
+  html.btg-home-new .btg-hn a.btg-hn-btn:hover { transform: translateY(-1px); }
+  html.btg-home-new .btg-hn a.btg-hn-card:hover { transform: translateY(-2px); }
+  html.btg-home-new .btg-hn .btg-hn-photo img { transition: transform .6s; }
+  html.btg-home-new .btg-hn .btg-hn-photo:hover img { transform: scale(1.03); }
+  html.btg-home-new .btg-hn .btg-hn-copy > *, html.btg-home-new .btg-hn .btg-hn-photo { animation: btg-hn-rise .7s cubic-bezier(.2, .7, .2, 1); }
+}
+@keyframes btg-hn-rise { from { transform: translateY(14px); } to { transform: none; } }

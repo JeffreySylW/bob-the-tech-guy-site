@@ -1023,7 +1023,7 @@ window.BTGBob = (function () {
     row.appendChild(fig);
     return true;
   }
-  return { PORTRAIT: PORTRAIT, faceHtml: faceHtml, initHero: initHero, photoFor: photoFor, initPhoto: initPhoto, initMarine: initMarine, initRig: initRig };
+  return { PORTRAIT: PORTRAIT, PHOTO_BASE: PHOTO_BASE, faceHtml: faceHtml, initHero: initHero, photoFor: photoFor, initPhoto: initPhoto, initMarine: initMarine, initRig: initRig };
 })();
 
 
@@ -2053,13 +2053,13 @@ window.BTGOffer = (function () {
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   var OFFERS = [
     { key: 'new', kicker: 'New customers', title: '10% off your first service', button: 'Book a service',
-      body: 'First time with Bob The Tech Guy? Take 10% off any service. Mention this offer when you call or book.' },
+      body: 'Take 10% off any service. Mention this offer when you call or book.' },
     { key: 'spring', from: [3, 1], to: [4, 30], kicker: 'Spring cleaning', title: '10% off a spring PC cleanup', button: 'Book a cleanup',
       body: 'Or put it toward any service of your choice. Mention this offer when you call or book.' },
     { key: 'fall', from: [9, 15], to: [11, 15], kicker: 'Fall clean-up', title: '10% off a fall clean-up', button: 'Book a clean-up',
       body: 'Or put it toward any service of your choice. Get running smoothly before winter.' },
     { key: 'holiday', from: [11, 20], to: [12, 31], kicker: 'Holiday', title: '10% off a new-computer setup', button: 'Book a setup',
-      body: 'Or put it toward any service of your choice. Bob sets it up and gets you connected.' },
+      body: 'Applies to a new-computer setup or any other service.' },
     // Veterans (Jeff + Bob, 2026-11-13): all year, veterans only, honor system ("this would serve as an honor policy"), never combined.
     // quiet: always the last slide, but it never opens the pop-up on its own.
     { key: 'veterans', quiet: true, kicker: 'Veterans', title: '10% off for veterans', button: 'Book a service', fine: 'Honor system, no ID needed', note: 'honor system',
@@ -2289,7 +2289,309 @@ window.BTGOffer = (function () {
     return true;
   }
   return { OFFERS: OFFERS, DELAY: DELAY, season: season, choose: choose, fineText: fineText, skipPath: skipPath, parseSeen: parseSeen, init: init,
-    hrefFor: hrefFor, discountFields: discountFields, discountHtml: discountHtml, initForm: initForm };
+    hrefFor: hrefFor, discountFields: discountFields, discountHtml: discountHtml, initForm: initForm, slideHtml: slideHtml };
+})();
+
+// The new Home look (release plan 2026-11-27; the mock-up Jeff approved). Off by default: ?btg-home=new shows it. Never
+// stored, never linked. It is built from the page's own text and links, found by structure, never by wording, so it works
+// with the old and the new words. The layout is made off the page and swapped in as the last step: if anything is missing
+// or unexpected, it throws before touching the page and the old Home stays as it is.
+window.BTGHomeNew = (function () {
+  'use strict';
+  var DEFAULT_ON = false; // v1.8.33 turns this on; ?btg-home=old then shows the old Home
+
+  function wanted(path, search, defaultOn) {
+    if (path !== '/') return false;
+    var m = /[?&]btg-home=(new|old)(?=&|$)/.exec(search || '');
+    return m ? m[1] === 'new' : !!defaultOn;
+  }
+
+  function clean(s) { return String(s || '').replace(/\s+/g, ' ').trim(); }
+  // The area box's text becomes the section's intro line (first sentence) and the Virginia card's text (the rest).
+  // A full stop after an initial ("U.S.") or a short title ("St. Louis") doesn't end a sentence.
+  function splitArea(text) {
+    var s = clean(text), stop = /[.!?](?= +[A-Z0-9])/g, m;
+    while ((m = stop.exec(s))) {
+      if (m[0] === '.' && /(^|[ .])([A-Za-z]|St|Mt|Ft|Dr|Mr|Mrs|Ms|Jr|Sr)$/.test(s.slice(0, m.index))) continue;
+      return [s.slice(0, m.index + 1), s.slice(m.index + 1).trim()];
+    }
+    return [s, ''];
+  }
+
+  var SITE = 'https://bobthetechguy.com/';
+  // The rig photo's 480px copy for phones, with its own pinned tag (where it first ships): PHOTO_BASE does not move.
+  var PHOTO_480_BASE = 'https://cdn.jsdelivr.net/gh/JeffreySylW/bob-the-tech-guy-site@v1.8.32/dist/brand/photos/';
+  var FONT = 'https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..700&display=swap';
+  // The six service cards: [page, icon, name, text]. PC Repair and Virus Removal take their name and text from the page.
+  var CARDS = [
+    ['computer-tune-up', 'tool'],
+    ['anti-virus', 'shield'],
+    ['screen-replacement', 'screen', 'Screen Replacement', 'Bob the Tech Guy replaces broken laptop screens for both PC and Mac laptops.'],
+    ['memory-install', 'chip', 'Memory Install', 'Install RAM into one computer and verify it is recognized.'],
+    ['operating-system-install', 'window', 'Operating System Install', 'Microsoft Windows, Mac OS or Linux, installed on a functioning drive.'],
+    ['hardware-install', 'plug', 'Hardware Install', 'Install a graphics card, hard drive, webcam or other component.']
+  ];
+  var MORE = [['backup-solutions', 'Backup Solutions'], ['data-recovery-service', 'Data Recovery Service'], ['printer-solutions', 'Printer Solutions'],
+    ['parental-controls', 'Parental Controls'], ['email-setup', 'Email Setup']];
+
+  // ---- Reading the old Home. Anything missing, moved or unknown throws, so the old Home stays as it is. ----
+  function need(x, what) { if (!x) throw new Error('btg-home: unexpected page (' + what + ')'); return x; }
+  function list(x) { return Array.prototype.slice.call(x); }
+  var CODE = /^(STYLE|SCRIPT|LINK)$/;
+  // What a visitor reads in a node: its text, without style or script bodies and comments.
+  function words(n) {
+    if (n.nodeType === 3) return n.textContent;
+    if (n.nodeType !== 1 || CODE.test(n.tagName)) return '';
+    return list(n.childNodes).map(words).join('');
+  }
+  function holds(e, selector) { return e.matches(selector) || !!e.querySelector(selector); }
+  var THINGS = 'a, img, iframe, video, audio, embed, object, canvas, form, input, button, table, svg';
+  function blank(e) { return CODE.test(e.tagName) || (!clean(words(e)) && !holds(e, THINGS)); }
+  function one(root, selector, what) { return need(root.querySelector(selector), what); }
+  function say(root, selector, what) { return need(clean(words(one(root, selector, what))), what + ' text'); }
+  function slugOf(href) { return String(href || '').replace(/^https?:\/\/[^\/]+/, '').replace(/^\/|\/$/g, ''); }
+  // A copy of `root` without the parts the new look reads must have nothing left that a visitor would miss.
+  function nothingElse(root, read, what) {
+    var copy = root.cloneNode(true);
+    read.forEach(function (selector) { list(copy.querySelectorAll(selector)).forEach(function (e) { e.parentNode.removeChild(e); }); });
+    need(!clean(words(copy)) && !copy.querySelector(THINGS), 'more in ' + what + ' than the new look can show');
+  }
+
+  function readHero(hero, m) {
+    var cta = one(hero, '.btg-hero-cta[href^="tel:"]', 'call button'), alt = hero.querySelector('.btg-hero-alt a');
+    m.eyebrow = say(hero, '.btg-hero-eyebrow', 'hero eyebrow');
+    m.title = say(hero, 'h1.btg-hero-title', 'heading');
+    m.lede = say(hero, '.btg-hero-lede', 'hero sentence');
+    m.callHref = cta.getAttribute('href');
+    // The number as written, without the keypad digits the bundle adds under it.
+    m.number = need(clean(list(cta.childNodes).filter(function (n) { return n.nodeType === 3; }).map(words).join('')), 'phone number');
+    m.nj = (alt && clean(words(alt))) || 'Still serving northern New Jersey →';
+    m.njHref = (alt && alt.getAttribute('href')) || SITE + 'northern-new-jersey/';
+    m.pill = hero.querySelector('.btg-hours-pill-wrap');
+    nothingElse(hero, ['.btg-hero-eyebrow', '.btg-hero-title', '.btg-hero-lede', '.btg-hero-cta', '.btg-hero-trust', '.btg-hero-alt', '.btg-hours-pill-wrap', '.btg-hero-face'], 'the hero');
+  }
+  function readBox(box, what) {
+    var button = one(box, 'a.fusion-button', what + ' button'), text = one(box, '.reading-box-description', what + ' text');
+    need(!text.querySelector(THINGS), 'plain ' + what + ' text');
+    return { heading: say(box, 'h2', what + ' heading'), text: clean(words(text)),
+      href: need(button.getAttribute('href'), what + ' link'), label: need(clean(words(button)), what + ' button label') };
+  }
+  function readServices(columns) {
+    var out = {};
+    columns.forEach(function (c) {
+      var links = list(c.querySelectorAll('a'));
+      need(links.length === 1 && !c.querySelector('img, iframe, video, form'), 'a service column with one link');
+      var name = need(clean(words(links[0])), 'service name'), copy = c.cloneNode(true), a = copy.querySelector('a');
+      a.parentNode.removeChild(a);
+      out[slugOf(links[0].getAttribute('href'))] = { href: links[0].getAttribute('href'), name: name, text: clean(words(copy)) };
+    });
+    ['services-2', 'computer-tune-up', 'anti-virus', 'networking'].forEach(function (s) { need(out[s], 'the ' + s + ' column'); });
+    need(out['computer-tune-up'].text && out['anti-virus'].text, 'service text');
+    return out;
+  }
+  function read(doc) {
+    var areas = doc.querySelectorAll('.post-content');
+    need(areas.length === 1, 'content area');
+    var content = areas[0], blocks = list(content.children);
+    need(!list(content.childNodes).some(function (n) { return n.nodeType === 3 && clean(n.textContent); }), 'loose text');
+    function find(cls, n) {
+      var found = blocks.filter(function (e) { return e.classList.contains(cls); });
+      need(found.length === n, n + ' of .' + cls);
+      return found;
+    }
+    function between(a, b) { return blocks.slice(blocks.indexOf(a) + 1, blocks.indexOf(b)).filter(function (e) { return !blank(e); }); }
+    var hero = find('btg-hero', 1)[0], boxes = find('fusion-reading-box-container', 2), titles = find('fusion-title', 3),
+      columns = find('fusion-one-fourth', 4), why = find('fusion-content-boxes', 1)[0], band = find('btg-rv', 1)[0];
+    // The home page's rig banner (added by this bundle) is not part of the new look: its photo is in the new hero.
+    var rig = blocks.filter(function (e) { return e.classList.contains('btg-rig-pop'); });
+    var services = between(titles[0], columns[0]), rated = between(titles[2], band), after = between(band, boxes[1]);
+    need(services.length === 1, 'services heading');
+    need(rated.length <= 1 && !rated.some(function (e) { return holds(e, THINGS); }), 'reviews line');
+    var more = need(after[0], 'reviews link'), paragraphs = after.slice(1), reviews = list(more.querySelectorAll('a'));
+    need(reviews.length === 1 && slugOf(reviews[0].getAttribute('href')) === 'reviews' && clean(words(more)) === clean(words(reviews[0])), 'reviews link');
+    need(paragraphs.length && paragraphs.every(function (e) { return e.tagName === 'P' && !e.querySelector('img, iframe, video, form, input'); }), 'body paragraphs');
+    var order = [hero, boxes[0], titles[0], services[0]].concat(columns, [titles[1], why, titles[2], band, more], paragraphs, [boxes[1]]);
+    need(order.every(function (e, i) { return !i || blocks.indexOf(order[i - 1]) < blocks.indexOf(e); }), 'block order');
+    var known = order.concat(rig, rated);
+    need(blocks.every(function (e) { return known.indexOf(e) !== -1 || blank(e); }), 'an extra block');
+    nothingElse(titles[0], ['h2'], 'the first title');
+
+    var m = { content: content, band: band, paragraphs: paragraphs };
+    readHero(hero, m);
+    m.area = readBox(boxes[0], 'area box');
+    need(m.area.text, 'area text');
+    m.closing = readBox(boxes[1], 'closing box');
+    need(/^tel:/.test(m.closing.href), 'closing phone link');
+    m.servicesTitle = say(services[0], 'h2', 'services heading');
+    m.services = readServices(columns);
+    m.whyTitle = say(titles[1], 'h2', 'about heading');
+    var cards = list(why.querySelectorAll('.content-box-column'));
+    need(cards.length === 4, 'four about cards');
+    m.cards = cards.map(function (c) {
+      need(!c.querySelector('a, img'), 'a plain about card');
+      return { title: say(c, '.content-box-heading', 'card title'), text: say(c, '.content-container', 'card text') };
+    });
+    m.reviewsTitle = say(titles[2], 'h2', 'reviews heading');
+    m.allReviews = { href: reviews[0].getAttribute('href'), label: need(clean(words(reviews[0])).replace(/\s*»$/, ''), 'reviews link text') };
+    m.strip = doc.querySelector('.btg-offer-strip');
+    return m;
+  }
+
+  // ---- The new layout, made off the page from copies. Live pieces (offer slider, reviews band, hours pill) get a slot. ----
+  function build(doc, m) {
+    var moves = [];
+    function el(tag, attrs, children) {
+      var e = doc.createElement(tag);
+      Object.keys(attrs || {}).forEach(function (k) { e.setAttribute(k, attrs[k]); });
+      [].concat(children || []).forEach(function (c) { if (c) e.appendChild(typeof c === 'string' ? doc.createTextNode(c) : c); });
+      return e;
+    }
+    function div(cls, children) { return el('div', { class: cls }, children); }
+    function wrap(children, extra) { return div('btg-hn-wrap' + (extra ? ' ' + extra : ''), children); }
+    function link(cls, href, label) { return el('a', cls ? { class: cls, href: href } : { href: href }, label); }
+    function call(cls) { return link(cls, m.callHref, 'Call ' + m.number); }
+    function slot(node) { if (!node) return null; var s = el('span'); moves.push([s, node]); return s; }
+    function section(name, tone, id, heading, children) {
+      return el('section', { class: name + ' btg-hn-s' + tone, 'aria-labelledby': id }, wrap([div('btg-hn-head', [el('h2', { id: id }, heading)])].concat(children)));
+    }
+
+    // Hero: the approved split, with Bob's rig photo. The picture is assembled before the image gets its address,
+    // so a phone asks for the 480px copy only.
+    var picture = el('picture', {}, el('source', { media: '(max-width: 600px)', srcset: PHOTO_480_BASE + 'gaming-rig-white-480.jpg' }));
+    var rig = el('img');
+    picture.appendChild(rig);
+    var full = window.BTGBob.PHOTO_BASE + 'gaming-rig-white.jpg';
+    [['alt', 'Inside a custom white gaming PC that Bob built, fans and cooling loop in place'], ['width', '800'], ['height', '617'], ['fetchpriority', 'high'],
+      ['sizes', '(max-width: 900px) 342px, 568px'], ['srcset', PHOTO_480_BASE + 'gaming-rig-white-480.jpg 480w, ' + full + ' 800w'], ['src', full]]
+      .forEach(function (a) { rig.setAttribute(a[0], a[1]); });
+    var hero = el('section', { class: 'btg-hn-hero btg-hn-dark', 'aria-labelledby': 'btg-hn-h1' }, wrap([
+      div('btg-hn-copy', [
+        el('p', { class: 'btg-hn-kicker' }, m.eyebrow),
+        el('h1', { id: 'btg-hn-h1' }, m.title),
+        el('p', { class: 'btg-hn-lead' }, m.lede),
+        div('btg-hn-actions', [call('btg-hn-btn'), link('btg-hn-btn btg-hn-btn--ghost', '#btg-hn-area', 'See service area')]),
+        div('btg-hn-byline', [
+          el('img', { alt: 'Bob, the owner', width: '56', height: '56', src: window.BTGBob.PORTRAIT }),
+          el('p', { class: 'btg-hn-trust' }, [el('span', {}, 'Veteran-owned & operated'), el('span', {}, 'Rated 5 stars across every review')])
+        ]),
+        link('btg-hn-nj', '#btg-hn-area', m.nj),
+        slot(m.pill)
+      ]),
+      div('btg-hn-photo', picture)
+    ]));
+
+    var offers = m.strip && el('section', { class: 'btg-hn-offers', 'aria-label': 'Current offers' }, wrap(slot(m.strip)));
+
+    var cards = CARDS.map(function (c) {
+      var page = m.services[c[0]];
+      return link('btg-hn-card', page && !c[2] ? page.href : SITE + c[0] + '/', div('btg-hn-card-tx', [
+        el('span', { class: 'btg-hn-ico btg-card--' + c[1], 'aria-hidden': 'true' }),
+        el('h3', {}, c[2] || page.name),
+        el('p', {}, c[3] || page.text)
+      ]));
+    });
+    var others = [m.services.networking].concat(MORE.map(function (x) { return { href: SITE + x[0] + '/', name: x[1] }; }));
+    var line = ['More services: '];
+    others.forEach(function (s, i) { if (i) line.push(', '); line.push(link('', s.href, s.name)); });
+    line.push('.');
+    var services = section('btg-hn-svc', ' btg-hn-surface', 'btg-hn-svc-h', m.servicesTitle, [
+      div('btg-hn-grid3', cards),
+      div('btg-hn-more', [el('p', {}, line), link('btg-hn-btn', m.services['services-2'].href, m.services['services-2'].name)])
+    ]);
+
+    var why = el('section', { class: 'btg-hn-why btg-hn-s btg-hn-dark', 'aria-labelledby': 'btg-hn-why-h' }, wrap([
+      div('btg-hn-why-text', [
+        el('h2', { id: 'btg-hn-why-h' }, m.whyTitle),
+        div('btg-hn-items', m.cards.map(function (c) { return div('btg-hn-item', [el('h3', {}, c.title), el('p', {}, c.text)]); }))
+      ]),
+      div('btg-hn-why-photo', el('img', { alt: 'Bob on his knees beside a desktop PC tower, working on it', loading: 'lazy', width: '476', height: '635', src: window.BTGBob.PHOTO_BASE + 'bob-repairing-pc.jpg' }))
+    ]));
+
+    // The page's long text, kept word for word, with its links.
+    var about = el('section', { class: 'btg-hn-about' }, wrap(div('btg-hn-prose', m.paragraphs.map(function (p) { return p.cloneNode(true); }))));
+
+    var reviews = section('btg-hn-reviews', '', 'btg-hn-rev-h', m.reviewsTitle, [
+      slot(m.band),
+      el('p', { class: 'btg-hn-rev-more' }, link('btg-hn-btn btg-hn-btn--ghost', m.allReviews.href, m.allReviews.label))
+    ]);
+
+    var text = splitArea(m.area.text);
+    function region(name, body, button, more) {
+      return el('article', { class: 'btg-hn-region' }, [div('btg-hn-region-body', [el('h3', {}, name), body && el('p', {}, body)]), button, more]);
+    }
+    var area = el('section', { class: 'btg-hn-area btg-hn-s btg-hn-surface', id: 'btg-hn-area', 'aria-labelledby': 'btg-hn-area-h' }, wrap([
+      div('btg-hn-head', [el('h2', { id: 'btg-hn-area-h' }, m.area.heading), el('p', {}, text[0])]),
+      div('btg-hn-grid2', [
+        region('Chesterfield & Greater Richmond', text[1], call('btg-hn-btn'), link('btg-hn-place', m.area.href, m.area.label)),
+        region('Northern New Jersey', 'On-site computer repair, virus removal and networking in Pompton Lakes, Wyckoff, Ramsey and nearby.',
+          link('btg-hn-btn', 'tel:8622105656', 'Call (862) 210-5656'), link('btg-hn-place', m.njHref, 'See every NJ town we serve'))
+      ])
+    ]));
+
+    var closing = el('section', { class: 'btg-hn-cta btg-hn-dark', 'aria-labelledby': 'btg-hn-cta-h' }, wrap([
+      el('h2', { id: 'btg-hn-cta-h' }, m.closing.heading),
+      div('btg-hn-actions', [link('btg-hn-btn', m.closing.href, 'Call ' + m.number),
+        link('btg-hn-btn btg-hn-btn--ghost', 'mailto:info@bobthetechguy.com', 'info@bobthetechguy.com')])
+    ]));
+
+    return {
+      root: div('btg-hn', [hero, offers, services, why, about, reviews, area, closing]),
+      font: el('link', { rel: 'stylesheet', href: FONT }),
+      moves: moves
+    };
+  }
+
+  // The offer window keeps the height of its tallest running offer, so the arrows and the page below never jump.
+  function pinOffer(doc, now) {
+    var strip = doc.querySelector('.btg-hn-offers .btg-offer-strip'), slide = strip && strip.querySelector('.btg-offer-slide');
+    if (!slide) return false;
+    // Each offer is measured in a hidden copy of the slide; the slider itself is not touched or announced.
+    var probe = slide.cloneNode(false), tallest = 0;
+    probe.setAttribute('style', 'position:absolute;visibility:hidden;left:0;top:0;width:' + slide.offsetWidth + 'px');
+    probe.setAttribute('aria-hidden', 'true');
+    strip.appendChild(probe);
+    window.BTGOffer.choose(now || new Date(), []).offers.forEach(function (o) {
+      probe.innerHTML = window.BTGOffer.slideHtml(o, 'strip');
+      tallest = Math.max(tallest, probe.offsetHeight);
+    });
+    strip.removeChild(probe);
+    if (tallest) slide.style.minHeight = tallest + 'px';
+    return true;
+  }
+  function keepPinned(doc, win) {
+    var width = null;
+    function pin(force) {
+      var strip = doc.querySelector('.btg-hn-offers .btg-offer-strip');
+      if (!strip || (!force && strip.offsetWidth === width)) return; // phones fire resize when the address bar slides
+      width = strip.offsetWidth;
+      pinOffer(doc);
+    }
+    pin(true);
+    win.addEventListener('resize', function () { pin(false); });
+    win.addEventListener('load', function () { pin(true); });
+    if (doc.fonts) {
+      if (doc.fonts.ready) doc.fonts.ready.then(function () { pin(true); });
+      if (doc.fonts.addEventListener) doc.fonts.addEventListener('loadingdone', function () { pin(true); }); // Host Grotesk arrives later
+    }
+  }
+
+  function init(doc, win) {
+    var html = doc.documentElement, here = win.location || {};
+    if (!wanted(here.pathname, here.search, DEFAULT_ON) || html.classList.contains('btg-home-new')) return false;
+    var model = read(doc), made = build(doc, model); // both throw before the page is touched
+    var header = doc.querySelector('.fusion-header-wrapper'); // the hero fills the first screen under it
+    if (header && header.offsetHeight) made.root.style.setProperty('--btg-hn-hdr', header.offsetHeight + 'px');
+    // The swap: only moves, removals and additions from here on.
+    made.moves.forEach(function (m) { m[0].parentNode.replaceChild(m[1], m[0]); });
+    list(model.content.children).forEach(function (e) { if (!CODE.test(e.tagName)) model.content.removeChild(e); });
+    model.content.appendChild(made.root);
+    doc.head.appendChild(made.font);
+    html.classList.add('btg-home-new');
+    keepPinned(doc, win);
+    return true;
+  }
+
+  return { DEFAULT_ON: DEFAULT_ON, wanted: wanted, splitArea: splitArea, pinOffer: pinOffer, init: init };
 })();
 
 (function () {
@@ -2344,7 +2646,6 @@ window.BTGOffer = (function () {
     safely(function () { window.BTGBob.initHero(document, window); });
     safely(function () { window.BTGBob.initPhoto(document, window); });
     safely(function () { window.BTGBob.initMarine(document, window); });
-    safely(function () { window.BTGBob.initRig(document, window); });
     safely(function () { window.BTGInit.rewriteNjLinks(document); });
     safely(function () { window.BTGInit.blockCrypto(document); });
     safely(function () { window.BTGInit.addRequestButton(document, window); });
@@ -2361,6 +2662,10 @@ window.BTGOffer = (function () {
     safely(function () { window.BTGHelper.init(document, window); });
     safely(function () { window.BTGOffer.init(document, window); });
     safely(function () { window.BTGOffer.initForm(document, window); });
+    // Last, so it reads the Home as every step above left it, and moves the offer slider made just before.
+    safely(function () { window.BTGHomeNew.init(document, window); });
+    // After it: the new look has no place for the rig banner, so its photo is never asked for there.
+    safely(function () { window.BTGBob.initRig(document, window); });
     // Reveals the header and page area the loader's inline style kept hidden until now.
     document.documentElement.classList.add('btg-ready');
     // Avada builds its mobile menu clone and the Twitter script adds its iframe after DOMContentLoaded.

@@ -50,7 +50,9 @@ export default function serve(port = 4410) {
         res.writeHead(200, { 'content-type': { css: 'text/css', js: 'application/javascript', jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' }[ext] || 'application/octet-stream' });
         return res.end(f);
       }
-      const name = (url.pathname.replace(/^\/|\/$/g, '') || 'home') + '.html';
+      // ?page=<name> serves another saved page at this address (the Home's look only builds at "/").
+      const other = /^[a-z0-9-]+$/.exec(url.searchParams.get('page') || '');
+      const name = (other ? other[0] : url.pathname.replace(/^\/|\/$/g, '') || 'home') + '.html';
       let html = await readFile(path.join(root, 'test/e2e/pages', name), 'utf8');
       // ?head=1 adds the site-wide <head> loader, as Avada's theme option will print it.
       if (url.searchParams.has('head')) html = html.replace('</head>', headBlock('v0.0.0') + '</head>');
