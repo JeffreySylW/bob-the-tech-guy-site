@@ -107,6 +107,21 @@ if (mb) { await b.click(mb[0], mb[1]); await b.sleep(800); }
 check('phone: theme mobile menu opens', await b.evalJs(`(() => { const n = document.querySelector('.fusion-mobile-nav-holder, .fusion-mobile-navigation'); return !!n && n.getBoundingClientRect().height > 50; })()`));
 check('phone: mobile menu copy carries no stale panel ARIA', await b.evalJs(`!document.querySelector('.fusion-mobile-nav-holder [aria-controls="btg-services-panel"]')`));
 await b.shot(out + '/phone-menu.png');
+// Avada can make that copy after the page's load event (jQuery runs ready handlers late), so make one that late here,
+// the way the theme does: the desktop menu's list, deep-cloned into the phone menu's holder.
+const late = await b.evalJs(`(async () => {
+  const list = document.querySelector('.fusion-header .fusion-main-menu > ul');
+  const copy = list.cloneNode(true);
+  const link = (root) => root.querySelector('a[href$="/services-2/"]');
+  const aria = (a) => [a.getAttribute('aria-controls'), a.getAttribute('aria-expanded')];
+  const carried = aria(link(copy));
+  document.querySelector('.fusion-mobile-nav-holder').appendChild(copy);
+  await new Promise((r) => setTimeout(r, 100));
+  return { carried, copy: aria(link(copy)), desktop: aria(link(list)) };
+})()`);
+const ARIA = JSON.stringify(['btg-services-panel', 'false']);
+check('phone: a menu copy made after load loses the panel ARIA', !!late && JSON.stringify(late.carried) === ARIA && JSON.stringify(late.copy) === '[null,null]', JSON.stringify(late));
+check('phone: the desktop Services link keeps its panel ARIA', !!late && JSON.stringify(late.desktop) === ARIA, JSON.stringify(late));
 await b.close();
 
 server.close();
