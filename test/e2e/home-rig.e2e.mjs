@@ -60,7 +60,7 @@ const probe = `JSON.stringify((() => {
 // Wide screens get the side-by-side pop-out; tablets and phones (page up to 1000px wide) get the stacked one.
 for (const [w, h, mobile] of [[1440, 900, false], [1280, 800, false], [1024, 768, false], [768, 1024, true], [430, 932, true], [390, 844, true], [360, 780, true]]) {
   const b = await launch({ width: w, height: h, mobile });
-  await b.goto('http://localhost:4497/'); await b.sleep(3000);
+  await b.goto('http://localhost:4497/?btg-home=old'); await b.sleep(3000);
   await b.evalJs(`(document.querySelector('.btg-rig-pop') || document.body).scrollIntoView({ block: 'center' })`); await b.sleep(1200);
   const r = JSON.parse(await b.evalJs(probe) || 'null');
   const has = !!r && r.n === 1 && !!r.img;

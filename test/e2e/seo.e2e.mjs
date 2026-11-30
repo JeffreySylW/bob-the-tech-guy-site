@@ -24,7 +24,7 @@ check('schema has hours, url and profiles, locality-only address', await b.evalJ
 check('footer social icons: no dead "#" links, the rest are labelled', await b.evalJs(`(() => { const a = [...document.querySelectorAll('.fusion-social-networks a')]; return a.length > 0 && a.every((x) => x.getAttribute('href') !== '#' && /^Bob The Tech Guy on /.test(x.getAttribute('aria-label') || '')); })()`),
   await b.evalJs(`JSON.stringify([...document.querySelectorAll('.fusion-social-networks a')].map((x) => x.getAttribute('href') + ' ' + x.getAttribute('aria-label')))`));
 await b.close();
-({ b, parsed } = await open('/'));
+({ b, parsed } = await open('/?btg-home=old'));
 check('home: "Learn More" buttons now say where they go', await b.evalJs(`(() => { const a = [...document.querySelectorAll('a[href*="best-computer-repair-chesterfield-va"].fusion-button')]; return a.length === 2 && a.every((x) => x.textContent.trim() === 'See Chesterfield service'); })()`));
 check('home: no dead widget scripts ran', !parsed.some((u) => DEAD.test(u)), parsed.filter((u) => DEAD.test(u)).join(' '));
 check('home: blocking caused no script errors', parsed.errors.length === 0, parsed.errors.join(' | '));

@@ -9,7 +9,7 @@ const check = (name, ok, info = '') => { results.push(ok); console.log((ok ? 'ok
 
 const count = `[...document.querySelectorAll('li')].filter((l) => l.querySelector(':scope > a') && l.querySelector(':scope > a').textContent.trim() === 'Customer Log In').length`;
 let b = await launch({ width: 1440, height: 900 });
-await b.goto('http://localhost:4440/');
+await b.goto('http://localhost:4440/?btg-home=old');
 await b.sleep(1800);
 check('desktop: no Customer Log In menu item (v1.6.7)', await b.evalJs(count) === 0, 'copies: ' + await b.evalJs(count));
 check('NJ line links to /northern-new-jersey/', await b.evalJs(`(() => { const a = document.querySelector('.btg-hero-alt a'); return !!a && new URL(a.href).pathname === '/northern-new-jersey/' && a.parentNode.previousElementSibling.classList.contains('btg-hero-trust'); })()`));

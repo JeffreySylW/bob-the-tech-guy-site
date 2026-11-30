@@ -2296,13 +2296,13 @@ window.BTGOffer = (function () {
     hrefFor: hrefFor, discountFields: discountFields, discountHtml: discountHtml, initForm: initForm, slideHtml: slideHtml };
 })();
 
-// The new Home look (release plan 2026-11-27; the mock-up Jeff approved). Off by default: ?btg-home=new shows it. Never
+// The new Home look (release plan 2026-11-27; the mock-up Jeff approved). On by default since v1.8.33. Never
 // stored, never linked. It is built from the page's own text and links, found by structure, never by wording, so it works
 // with the old and the new words. The layout is made off the page and swapped in as the last step: if anything is missing
 // or unexpected, it throws before touching the page and the old Home stays as it is.
 window.BTGHomeNew = (function () {
   'use strict';
-  var DEFAULT_ON = false; // v1.8.33 turns this on; ?btg-home=old then shows the old Home
+  var DEFAULT_ON = true; // on since v1.8.33; ?btg-home=old shows the old Home
 
   function wanted(path, search, defaultOn) {
     if (path !== '/') return false;

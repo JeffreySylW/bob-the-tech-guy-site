@@ -7,7 +7,7 @@ const results = [];
 const check = (name, ok, info = '') => { results.push(ok); console.log((ok ? 'ok   ' : 'FAIL ') + name + (info ? '  ' + info : '')); };
 for (const [w, h, m] of [[1440, 760, false], [1100, 700, false]]) {
   const b = await launch({ width: w, height: h, mobile: m });
-  await b.goto('http://localhost:4490/'); await b.sleep(2000);
+  await b.goto('http://localhost:4490/?btg-home=old'); await b.sleep(2000);
   const seen = await b.evalJs(`new Promise(async (ok) => {
     const cards = [...document.querySelectorAll('.fusion-content-boxes-1 .fusion-animated')];
     const top = document.querySelector('.fusion-content-boxes-1').getBoundingClientRect().top + scrollY;

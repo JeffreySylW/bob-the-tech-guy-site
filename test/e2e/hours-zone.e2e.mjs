@@ -9,7 +9,7 @@ const results = [];
 const check = (name, ok, info = '') => { results.push(ok); console.log((ok ? 'ok   ' : 'FAIL ') + name + (info ? '  ' + info : '')); };
 for (const [w, h, m] of [[1440, 900, false], [390, 844, true]]) {
   let b = await launch({ width: w, height: h, mobile: m });
-  await b.goto('http://localhost:4470/'); await b.sleep(1500);
+  await b.goto('http://localhost:4470/?btg-home=old'); await b.sleep(1500);
   check(w + ' home: hours pill in the hero with a link to all hours', await b.evalJs(`(() => { const p = document.querySelector('section.btg-hero .btg-hours-pill'); return !!p && /^(Open now|Opens today|Closed (today|now))/.test(p.innerText) && !/00a0/.test(p.innerText) && p.querySelector('a').getAttribute('href') === '/contact-2/#btg-hours'; })()`),
     await b.evalJs(`(document.querySelector('.btg-hours-pill') || {}).innerText`));
   check(w + ' home: healthy gap between the NJ line and the hours pill', await b.evalJs(`document.querySelector('.btg-hours-pill').getBoundingClientRect().top - document.querySelector('.btg-hero-alt').getBoundingClientRect().bottom >= 24`),

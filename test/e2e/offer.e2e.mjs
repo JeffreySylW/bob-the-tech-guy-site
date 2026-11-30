@@ -29,7 +29,7 @@ async function visit(b, path, seen) {
   await b.goto(BASE + path);
 }
 const popup = `(() => { const o = document.querySelector('.btg-offer'); return o ? o.className.match(/btg-offer--(new|spring|fall|holiday|veterans)/)[1] : null; })()`;
-const stripKey = `(() => { const s = document.querySelector('.fusion-footer .btg-offer-strip'); return s ? s.className.match(/btg-offer--(\\w+)/)[1] : null; })()`;
+const stripKey = `(() => { const s = document.querySelector('.btg-offer-strip'); return s ? s.className.match(/btg-offer--(\\w+)/)[1] : null; })()`;
 const seenNow = `localStorage.getItem('btg-offer-seen')`;
 // Every decoration's box against every text box (and the icon, x and buttons): none may overlap.
 const decorClear = (root) => `(() => { const r = document.querySelector('${root}'); if (!r) return 'missing';
@@ -52,7 +52,7 @@ await setup(b, '2026-11-02', { fast: false });
 await visit(b, '/', null);
 await b.evalJs(`new MutationObserver(() => { if (!window.__shownAt && document.querySelector('.btg-offer')) window.__shownAt = performance.now(); }).observe(document.body, { childList: true })`);
 const t0 = Date.now();
-check('strip: the footer shows the new-customer offer at once', (await b.evalJs(stripKey)) === 'new');
+check('strip: shows the new-customer offer at once', (await b.evalJs(stripKey)) === 'new');
 await b.sleep(Math.max(0, 6500 - (Date.now() - t0)));
 check('delay: no pop-up ~6.5 s after load', (await b.evalJs(popup)) === null);
 const shown = await until(b, `!!document.querySelector('.btg-offer')`, 5000);

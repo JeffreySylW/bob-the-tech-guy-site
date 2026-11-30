@@ -77,8 +77,8 @@ for (const [w, h, mobile] of [[1440, 900, false], [390, 844, true]]) {
   check(`${w} about: the home page's Bob portrait is not shown`, a.portraits === 0, `${a.portraits} visible`);
   check(`${w} about: Veteran badge centred above a full-width story, no empty column`, a.vet && a.storyFull && a.vetAbove && a.vetCentred && a.gap >= 12 && a.gap <= 48, JSON.stringify(a));
   await b.evalJs(`document.querySelector('.btg-bob-intro').scrollIntoView({ block: 'start' }); scrollBy(0, -90)`); await b.sleep(400); await b.shot(`${out}/about-intro-${w}.png`);
-  // The home page keeps Bob's face in its hero.
-  await b.goto('http://localhost:4498/'); await b.sleep(2500);
+  // The old home page keeps Bob's face in its hero.
+  await b.goto('http://localhost:4498/?btg-home=old'); await b.sleep(2500);
   const face = await b.evalJs(`(() => { const i = document.querySelector('.btg-hero .btg-hero-face'); return !!i && i.src.includes('bob-portrait') && i.getBoundingClientRect().width > 60; })()`);
   check(`${w} home: Bob's face still in the hero`, face);
   await b.close();

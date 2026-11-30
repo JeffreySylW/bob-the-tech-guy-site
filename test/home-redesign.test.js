@@ -19,7 +19,10 @@ test('the new look is off unless the address asks for it, and only on the Home',
   assert.strictEqual(on('/', '?btg-home=newer'), false);
   assert.strictEqual(on('/', '?xbtg-home=new'), false);
   assert.strictEqual(on('/about/', '?btg-home=new'), false);
-  assert.strictEqual(N().DEFAULT_ON, false);
+});
+
+test('v1.8.33: the new look is the default', () => {
+  assert.strictEqual(N().DEFAULT_ON, true);
 });
 
 test('once the default is on (v1.8.33), ?btg-home=old shows the old Home', () => {
@@ -319,7 +322,7 @@ test('after the new look is built the old rig banner is not added; if the build 
   const on = built('new', { edit: without });
   assert.strictEqual(window.BTGBob.initRig(on.doc, on.win), false);
   assert.strictEqual(on.doc.querySelectorAll('.btg-rig-pop').length, 0);
-  const off = home('new', { edit: without, search: '' });
+  const off = home('new', { edit: without, search: '?btg-home=old' });
   assert.strictEqual(N().init(off.doc, off.win), false);
   assert.strictEqual(window.BTGBob.initRig(off.doc, off.win), true);
   assert.strictEqual(off.doc.querySelectorAll('.btg-rig-pop').length, 1);
@@ -341,8 +344,13 @@ function stays(words, opts, what) {
   assert.strictEqual(snapshot(h.doc), before, what + ': the page changed');
 }
 
-test('flag off, or any other page: nothing at all changes', () => {
-  for (const opts of [{ search: '' }, { search: '?btg-home=old' }, { pathname: '/about/' }]) {
+test('with no address flag the Home gets the new look', () => {
+  const h = home('new', { search: '' });
+  assert.strictEqual(N().init(h.doc, h.win), true);
+});
+
+test('?btg-home=old, or any other page: nothing at all changes', () => {
+  for (const opts of [{ search: '?btg-home=old' }, { pathname: '/about/' }]) {
     const h = home('old', opts), before = snapshot(h.doc);
     assert.strictEqual(N().init(h.doc, h.win), false);
     assert.strictEqual(snapshot(h.doc), before);

@@ -9,7 +9,7 @@ const PORT = 4511, BASE = 'http://localhost:' + PORT;
 const server = await serve(PORT);
 const results = [];
 const check = (name, ok, info = '') => { results.push(!!ok); console.log((ok ? 'ok   ' : 'FAIL ') + name + (info && !ok ? '  ' + info : '')); };
-const url = (words, flag = true) => `${BASE}/?page=home-redesign-${words}${flag ? '&btg-home=new' : ''}`;
+const url = (words, flag = 'new') => `${BASE}/?page=home-redesign-${words}${flag ? '&btg-home=' + flag : ''}`;
 const H1 = { old: 'Computer repair without the runaround. Fixed properly, explained plainly.', new: 'Computer repair and networking in Chesterfield, VA' };
 const SIZES = [[1440, 900, false], [1024, 768, false], [768, 1024, true], [390, 844, true]];
 
@@ -149,21 +149,23 @@ for (const [w, h, mobile] of [SIZES[0], SIZES[3]]) {
   await b.close();
 }
 
-// ---------- Flag off: the Home as it is live ----------
+// ---------- ?btg-home=old: the Home as it was before the new look ----------
 for (const words of ['old', 'new']) {
   const b = await open(1440, 900, false);
-  await b.goto(url(words, false)); await sleep(1500);
+  await b.goto(url(words, 'old')); await sleep(1500);
   const off = JSON.parse(await b.evalJs(`JSON.stringify({ hn: document.querySelectorAll('.btg-hn').length, cls: document.documentElement.classList.contains('btg-home-new'), hero: document.querySelectorAll('.btg-hero').length,
     rig: document.querySelectorAll('.btg-rig-pop').length, strip: document.querySelectorAll('.fusion-footer .btg-offer-strip').length, strips: document.querySelectorAll('.btg-offer-strip').length, min: document.querySelector('.btg-offer-slide').style.minHeight,
     font: [...document.querySelectorAll('link[href*="Grotesk"]')].length })`));
-  check(`flag off, ${words} words: the old Home, slider in the footer`, off.hn === 0 && !off.cls && off.hero === 1 && off.rig === 1 && off.strip === 1 && off.strips === 1 && off.min === '', JSON.stringify(off));
-  check(`flag off, ${words} words: no new font or rig copy is requested`, off.font === 0 && !b.requests.some((u) => /Host\+Grotesk|gaming-rig-white-480/.test(u)));
+  check(`switched off, ${words} words: the old Home, slider in the footer`, off.hn === 0 && !off.cls && off.hero === 1 && off.rig === 1 && off.strip === 1 && off.strips === 1 && off.min === '', JSON.stringify(off));
+  check(`switched off, ${words} words: no new font or rig copy is requested`, off.font === 0 && !b.requests.some((u) => /Host\+Grotesk|gaming-rig-white-480/.test(u)));
   const offHead = await b.evalJs(head);
   await b.goto(url(words)); await sleep(1500);
   const onHead = await b.evalJs(head);
   check(`${words} words: title, description, canonical, robots and JSON-LD are the same with the flag on`, offHead === onHead, offHead.slice(0, 300) + ' / ' + onHead.slice(0, 300));
-  await b.goto(`${BASE}/?page=home-redesign-${words}&btg-home=old`); await sleep(1000);
+  await b.goto(url(words, 'old')); await sleep(1000);
   check(`${words} words: ?btg-home=old shows the old Home, and nothing is remembered`, await b.evalJs(`!document.querySelector('.btg-hn') && !Object.keys(localStorage).concat(Object.keys(sessionStorage)).some((k) => /home/i.test(k))`));
+  await b.goto(url(words, false)); await sleep(1500);
+  check(`${words} words: with no address flag the new look shows`, await b.evalJs(`!!document.querySelector('.btg-hn') && document.querySelectorAll('h1').length === 1`));
   await b.close();
 }
 
