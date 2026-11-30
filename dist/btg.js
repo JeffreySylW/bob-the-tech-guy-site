@@ -806,15 +806,19 @@ window.BTGHeader = (function () {
     svc.setAttribute('aria-expanded', 'false');
     svc.setAttribute('aria-controls', panel.id);
     // Avada copies this menu into its phone menu after we run; that copy has no
-    // panel, so drop the copied ARIA from it.
+    // panel, so drop the copied ARIA from it. The copy can come before or after
+    // the load event, so watch the phone menu's holder instead of timing it.
     var stripClones = function () {
       [].forEach.call(doc.querySelectorAll('.fusion-mobile-nav-holder [aria-controls="' + panel.id + '"]'), function (a) {
         a.removeAttribute('aria-controls');
         a.removeAttribute('aria-expanded');
       });
     };
-    setTimeout(stripClones, 0);
-    if (doc.defaultView) doc.defaultView.addEventListener('load', stripClones);
+    var win = doc.defaultView;
+    if (win && win.MutationObserver) {
+      var watch = new win.MutationObserver(stripClones);
+      [].forEach.call(doc.querySelectorAll('.fusion-mobile-nav-holder'), function (holder) { watch.observe(holder, { childList: true, subtree: true }); });
+    }
     var t;
     // Attached on first open: Avada clones this menu into its mobile menu on
     // ready, and the clone must not carry a second copy of the panel.
